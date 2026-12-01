@@ -4705,7 +4705,7 @@ if (window.location.pathname.includes("painel.html")) {
     const marca=`<footer style="margin-top:25px;padding-top:10px;border-top:1px solid #e5e7eb;color:#64748b;font-size:10px;text-align:right">${escDoc(identidade.marca)}</footer>`;
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escDoc(titulo)}</title>
     <style>
-      @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111827;margin:0;font-size:12px}
+      @page{size:${tipo === "certificado" ? "A4 landscape" : "A4"};margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111827;margin:0;font-size:12px}
       h1{font-size:22px;margin:0 0 5px}h2{font-size:16px;margin:20px 0 8px}.sub{color:#475569;margin-bottom:18px}
       .cab{border-bottom:2px solid #1e3a8a;padding-bottom:12px;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
       .campo{padding:7px 0;border-bottom:1px solid #e2e8f0}.campo b{color:#334155}.metricas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
@@ -4762,13 +4762,13 @@ if (window.location.pathname.includes("painel.html")) {
     const r=obterResultadoPorId(id); if(!r) return alert("Resultado não encontrado.");
     const m=metricasResultado(r);
     abrirDocumentoImpressao(`Certificado - ${r.nome||"Aluno"}`, `
-      <div style="border:5px double #92400e;padding:35px;min-height:245mm;text-align:center">
-      <h1 style="font-family:Georgia,serif;font-size:30px;color:#92400e;margin-top:35px">CERTIFICADO DE CONCLUSÃO</h1>
-      <p style="font-size:15px;margin-top:35px">Certificamos que</p>
+      <div style="border:5px double #92400e;padding:8mm 10mm;text-align:center;overflow-wrap:anywhere">
+      <h1 style="font-family:Georgia,serif;font-size:30px;color:#92400e;margin-top:3mm">CERTIFICADO DE CONCLUSÃO</h1>
+      <p style="font-size:15px;margin-top:5mm">Certificamos que</p>
       <h2 style="font-family:Georgia,serif;font-size:26px;border-bottom:1px solid #92400e;display:inline-block;padding:0 25px 8px">${r.nome||"Aluno(a)"}</h2>
-      <p style="font-size:15px;line-height:1.8;max-width:650px;margin:25px auto">concluiu a avaliação de <b>${r.materia||"Geral"}</b>, turma <b>${r.turma||"não informada"}</b>, na instituição <b>${r.escola||"não informada"}</b>, obtendo nota <b>${m.nota}/10</b> (${m.acertos} acerto(s) em ${m.total} questão(ões)).</p>
+      <p style="font-size:15px;line-height:1.5;max-width:230mm;margin:4mm auto">concluiu a avaliação de <b>${r.materia||"Geral"}</b>, turma <b>${r.turma||"não informada"}</b>, na instituição <b>${r.escola||"não informada"}</b>, obtendo nota <b>${m.nota}/10</b> (${m.acertos} acerto(s) em ${m.total} questão(ões)).</p>
       <p>Data do resultado: ${dataResultado(r)}</p>
-      <div class="assinaturas" style="margin-top:100px"><div>Professor(a) / Responsável</div><div>Direção / Coordenação</div></div></div>`);
+      <div class="assinaturas" style="margin-top:12mm;break-inside:avoid"><div>Professor(a) / Responsável</div><div>Direção / Coordenação</div></div></div>`);
   };
 
   window.gerarProvaPorId = function(id) {
