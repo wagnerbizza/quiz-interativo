@@ -4198,7 +4198,13 @@ function montarResumoHome() {
   const acoesBarras = document.createElement("div");
   acoesBarras.className = "qi-actions no-print";
   acoesBarras.append(organizar);
-  topo.before(acoesBarras);
+  acoesBarras.classList.add("qi-acoes-barras");
+  const cabecalhoPainel = atalhos.closest(".qi-shell").querySelector(".qi-heading");
+  if (cabecalhoPainel) cabecalhoPainel.append(acoesBarras);
+  else topo.before(acoesBarras);
+  const buscaPainel = atalhos.closest(".qi-shell").querySelector(".qi-search");
+  const resultadosBusca = document.getElementById("qi-search-results");
+  if (buscaPainel && resultadosBusca) atalhos.before(buscaPainel, resultadosBusca);
 
   const organizador = document.createElement("dialog");
   organizador.id = "qi-organizador-barras";
@@ -4499,6 +4505,23 @@ if (document.readyState === "complete") setTimeout(iniciarResumoHome, 0);
 else window.addEventListener("load", iniciarResumoHome, {once:true});
 </script>
 <script src="quiz-previsao.js?v=2" defer></script>
+<style id="qi-layout-arena">
+body.qi-modern .container:has(> .qi-shell){width:100%!important;max-width:none!important;box-sizing:border-box;padding-inline:clamp(16px,2vw,34px)!important}
+@media(min-width:1100px){
+ body.qi-modern.qi-menu-lateral:not(.qi-demo-open) #qi-barra-professor:not(.qi-barra-compacta){width:clamp(254px,17vw,324px)}
+ body.qi-modern.qi-menu-lateral:not(.qi-demo-open) .container:has(> .qi-shell){padding-inline-start:calc(clamp(254px,17vw,324px) + 34px)!important}
+ body.qi-modern.qi-menu-lateral.qi-menu-compacto:not(.qi-demo-open) .container:has(> .qi-shell){padding-inline-start:104px!important}
+}
+body.qi-modern .qi-shell > .qi-heading{background:var(--qi-panel,#14202b);border-inline-start:4px solid var(--qi-accent,#16c9f3);border-radius:12px;padding:18px 20px;gap:12px;flex-wrap:wrap}
+body.qi-modern .qi-heading .qi-acoes-barras{margin-inline-start:auto}
+body.qi-modern .qi-shell > .qi-search{background:color-mix(in srgb,var(--qi-accent,#16c9f3) 10%,var(--qi-panel,#14202b));border:1px solid var(--qi-accent,#16c9f3);border-radius:14px}
+body.qi-modern #qi-informacoes-topo #qi-home-clima .arena-weather-card #arenaWeather > summary{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;text-align:start;gap:8px 14px;padding:12px 52px 12px 18px}
+body.qi-modern #qi-home-clima #arenaWeather .arena-weather-condition{justify-content:flex-start;text-align:start}
+@media(max-width:700px){
+ body.qi-modern #qi-informacoes-topo #qi-home-clima .arena-weather-card #arenaWeather > summary{flex-direction:column;align-items:flex-start;gap:4px}
+ body.qi-modern .qi-heading .qi-acoes-barras{margin-inline-start:0}
+}
+</style>
 </body>
 </html>
 <style id="quiz-monitoramento-status-textual-20261012">
