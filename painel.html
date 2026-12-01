@@ -3685,8 +3685,9 @@ function filtrarLixeira() {
     function renderizar() {
       const botoes = favoritos.querySelector("[data-favoritos]");
       botoes.replaceChildren();
-      for (const [id, nome] of paginas) {
-        if (!atalhos.has(id) && !favoritas.has(id)) continue;
+      for (const id of new Set([...favoritas, ...atalhos])) {
+        const nome = paginas.get(id);
+        if (!nome) continue;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "qi-button";
@@ -3758,6 +3759,29 @@ function filtrarLixeira() {
           b.dataset.corAtalho = "";
           b.style.setProperty("--qi-cor-atalho",cor);
         }
+      }
+      if (favoritas.has(id)) {
+        const mover = (passo) => {
+          const ordem = [...favoritas];
+          const atual = ordem.indexOf(id);
+          const destino = atual + passo;
+          if (destino < 0 || destino >= ordem.length) return;
+          [ordem[atual], ordem[destino]] = [ordem[destino], ordem[atual]];
+          favoritas.clear();
+          ordem.forEach(item => favoritas.add(item));
+          atualizarPreferencias();
+          atualizarOrdem();
+        };
+        const subir = acao("[data-acoes]", "Antecipar favorito", () => mover(-1));
+        const descer = acao("[data-acoes]", "Adiar favorito", () => mover(1));
+        function atualizarOrdem() {
+          const ordem = [...favoritas];
+          const atual = ordem.indexOf(id);
+          subir.disabled = atual < 1;
+          descer.disabled = atual < 0 || atual === ordem.length - 1;
+        }
+        atualizarOrdem();
+        dialogo.querySelector("[data-acoes]").addEventListener("click", atualizarOrdem);
       }
       acao("[data-rodape]","Todos os atalhos",() => {
         dialogo.close();
@@ -4445,6 +4469,7 @@ function iniciarResumoHome() {
 if (document.readyState === "complete") setTimeout(iniciarResumoHome, 0);
 else window.addEventListener("load", iniciarResumoHome, {once:true});
 </script>
+<script src="quiz-previsao.js" defer></script>
 </body>
 </html>
 <style id="quiz-monitoramento-status-textual-20261012">
