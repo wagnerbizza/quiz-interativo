@@ -3483,7 +3483,7 @@ if (window.location.pathname.includes("painel.html")) {
       const win=window.open('', '_blank');
       if (!win) throw new Error("Permita a abertura de janelas para visualizar a prova.");
       const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Prova registrada - ${e(nomeAluno)}</title>
-        <style>@page{size:A4;margin:15mm}body{font:14px/1.6 Arial;color:#111;margin:0}h1{font-size:22px}.cab{border-bottom:2px solid #222;padding-bottom:15px}.aviso{background:#f1f5f9;padding:12px;margin:20px 0;border-left:3px solid #64748b}.questao{break-inside:avoid;border-bottom:1px solid #ddd;padding:15px 0}.resposta{padding:9px;border:1px solid #ddd}small{color:#555}button{padding:10px 18px;margin:15px 0}@media print{button{display:none}}</style></head><body>
+        <style>body{font:14px/1.6 Arial;color:#111;margin:0}h1{font-size:22px}.cab{border-bottom:2px solid #222;padding-bottom:15px}.aviso{background:#f1f5f9;padding:12px;margin:20px 0;border-left:3px solid #64748b}.questao{break-inside:avoid;border-bottom:1px solid #ddd;padding:15px 0}.resposta{padding:9px;border:1px solid #ddd}small{color:#555}button{padding:10px 18px;margin:15px 0}@media print{button{display:none}}</style></head><body>
         <div class="cab"><h1>REGISTRO DA PROVA INDIVIDUAL</h1><p><b>Escola:</b> ${e(escolaAluno)}<br><b>Aluno(a):</b> ${e(nomeAluno)} | <b>Turma:</b> ${e(turmaAluno)}<br><b>Matéria(s):</b> ${e(materiaAluno)}<br><b>Período:</b> ${e(periodoAluno)} | <b>Entrega:</b> ${e(dataEnvioAluno || "Não informada")}<br>
         ${resultado.dataInicio ? `<b>Início da tentativa:</b> ${e(new Date(millisMonitoramento(resultado.dataInicio)).toLocaleString("pt-BR"))}<br>` : ""}
         ${resultado.tipoAtividade ? `<b>Tipo:</b> ${e(resultado.tipoAtividade)}<br>` : ""}
@@ -4705,7 +4705,7 @@ if (window.location.pathname.includes("painel.html")) {
     const marca=`<footer style="margin-top:25px;padding-top:10px;border-top:1px solid #e5e7eb;color:#64748b;font-size:10px;text-align:right">${escDoc(identidade.marca)}</footer>`;
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escDoc(titulo)}</title>
     <style>
-      @page{size:${tipo === "certificado" ? "A4 landscape" : "A4"};margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111827;margin:0;font-size:12px}
+      *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#111827;margin:0;font-size:12px}
       h1{font-size:22px;margin:0 0 5px}h2{font-size:16px;margin:20px 0 8px}.sub{color:#475569;margin-bottom:18px}
       .cab{border-bottom:2px solid #1e3a8a;padding-bottom:12px;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
       .campo{padding:7px 0;border-bottom:1px solid #e2e8f0}.campo b{color:#334155}.metricas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
