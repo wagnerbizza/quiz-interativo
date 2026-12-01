@@ -1,5 +1,5 @@
 /* Previsão Open-Meteo. Cache local; independente do Firebase e dos placares. */
-(function(){
+(function iniciarPrevisaoQuiz(){
  'use strict';
  if(document.getElementById('arenaWeather'))return;
  const TTL=15*60*1000,defaultPlace={name:'São Paulo, SP',latitude:-23.55,longitude:-46.63};
@@ -8,8 +8,11 @@
  let place=storage.read('quiz-weather-place-v1');if(!validPlace(place))place=defaultPlace;
  let sequence=0,loading=false,lastAttempt=0,searchSequence=0;
  const aluno = document.querySelector('#tela-login');
- const professor = document.querySelector('.container > header');
- if (!aluno && !professor) return;
+ const professor = document.querySelector('#qi-home-clima');
+ if (!aluno && !professor) {
+  document.addEventListener('quiz:resumo-pronto', iniciarPrevisaoQuiz, {once:true});
+  return;
+ }
  const panel=document.createElement('details');panel.id='arenaWeather';panel.className='arena-weather noprint';panel.setAttribute('aria-label','Previsão do tempo');
  panel.innerHTML='<summary><strong data-weather-title>Previsão do tempo</strong><span class="arena-weather-condition"><span class="arena-weather-graphic" aria-hidden="true"><i></i><b></b><u></u><em></em></span><span data-weather-summary>Consultando previsão…</span></span></summary><div class="arena-weather-body"><p data-weather-status role="status" aria-live="polite"></p><div class="arena-weather-days" data-weather-days></div><div class="toolbar"><button type="button" data-weather-refresh>Atualizar previsão</button></div><form data-weather-search><label>Cidade<input name="city" type="search" minlength="3" maxlength="100" placeholder="Ex.: São Paulo" required autocomplete="off"></label><button type="submit">Buscar cidade</button></form><div class="arena-weather-results" data-weather-results></div><small>A cidade escolhida vale neste navegador. A previsão pode mudar. Fonte: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</small></div>';
  const weatherCard = document.createElement('div');
@@ -179,16 +182,28 @@
   }
   /* A previsão pública mantém o controle de fixação. */
   .arena-weather-card { --accent:var(--qi-accent,#16c9f3); --line:var(--qi-line,#344757); --panel:var(--qi-panel,#151c23); }
-  .arena-weather-card > #arenaWeather > summary { padding-inline-end:95px; }
+  #qi-home-clima .arena-weather-card { margin:0 auto; }
+  .arena-weather-card { width:var(--quiz-clima-largura,100%); margin-inline:auto; border-color:var(--accent); }
+  .arena-weather-card #arenaWeather > summary strong { color:var(--accent); }
+  .arena-weather-card #arenaWeather > summary { list-style:none; padding-inline-end:54px; }
+  .arena-weather-card #arenaWeather > summary::-webkit-details-marker { display:none; }
+  body .arena-weather-card #arenaWeather:not([open]) > summary { min-height:var(--quiz-clima-altura,64px); }
+  .arena-weather-card .arena-weather-graphic { font-size:42px; }
+  #qi-home-clima .arena-weather-card #arenaWeather > summary { flex-direction:column; align-items:flex-start; }
+  .arena-weather-card .quiz-clima-ajustes { display:flex; flex-wrap:wrap; gap:10px; }
+  .arena-weather-card .quiz-clima-ajustes label { display:grid; gap:4px; min-width:0; }
+  .arena-weather-card .quiz-clima-ajustes input { width:100%; }
   body .arena-weather-card[data-quiz-weather-density="comfortable"] > #arenaWeather:not([open]) > summary { min-height:76px; }
+  body .arena-weather-card[data-quiz-weather-density="comfortable"] #arenaWeather:not([open]) > summary { min-height:max(76px,var(--quiz-clima-altura)); }
   .arena-weather-card[data-weather-motion="off"] #arenaWeather [data-weather-summary]::before { animation:none !important; }
   body.qi-demo-open .arena-weather-card { display:none; }
   @media print { .arena-weather-card { display:none !important; } }
  `;
  document.head.append(styles);
- weatherCard.append(panel, pin);
+ weatherCard.append(panel);
+ if (aluno) weatherCard.append(pin);
  if (aluno) aluno.prepend(weatherCard);
- else professor.after(weatherCard);
+ else professor.prepend(weatherCard);
 
  const pinKey = professor ? 'quiz-weather-pin-v1' : 'quiz-weather-pin-aluno-v1';
  const appearanceKey = 'quiz-weather-appearance-v1';
@@ -199,7 +214,44 @@
   selector.add(new Option(label, value));
  }
  options.append(selector);
- panel.querySelector('.arena-weather-body').append(options);
+ const controls = document.createElement('div');
+ controls.className = 'quiz-clima-ajustes';
+ controls.append(options);
+ const settings = [
+  ['width', 'Largura (%)', 'range', 65, 100, 100],
+  ['height', 'Altura (px)', 'range', 52, 140, 64],
+  ['color', 'Cor da faixa', 'color', 0, 0, '#16c9f3'],
+ ];
+ const sizeKey = 'quiz-weather-size-v1';
+ const inputs = settings.map(([name, title, type, min, max]) => {
+  const label = document.createElement('label');
+  label.textContent = title;
+  const input = document.createElement('input');
+  input.type = type;
+  if (type === 'range') { input.min = min; input.max = max; }
+  label.append(input);
+  controls.append(label);
+  return input;
+ });
+ function applySize() {
+  const saved = storage.read(sizeKey) || {};
+  settings.forEach(([name, , type, min, max, initial], i) => {
+   const value = saved[name];
+   inputs[i].value = type === 'color' ? (/^#[a-f0-9]{6}$/i.test(value) ? value : initial)
+    : (Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : initial);
+  });
+  weatherCard.style.setProperty('--quiz-clima-largura', inputs[0].value + '%');
+  weatherCard.style.setProperty('--quiz-clima-altura', inputs[1].value + 'px');
+  weatherCard.style.setProperty('--accent', inputs[2].value);
+ }
+ controls.addEventListener('input', event => {
+  if (!inputs.includes(event.target)) return;
+  storage.write(sizeKey, {width:Number(inputs[0].value), height:Number(inputs[1].value), color:inputs[2].value});
+  applySize();
+ });
+ window.addEventListener('storage', event => { if (event.key === sizeKey) applySize(); });
+ applySize();
+ panel.querySelector('.arena-weather-body').append(controls);
 
  function applyAppearance() {
   const saved = storage.read(appearanceKey);
@@ -213,7 +265,7 @@
   pin.setAttribute('aria-pressed', String(pinned));
   pin.title = (pinned ? 'Desafixar' : 'Fixar') + ' previsão do tempo';
   pin.setAttribute('aria-label', pin.title);
-  pin.textContent = pinned ? 'Desafixar' : 'Fixar';
+  pin.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 3h6v6l4 4v2H5v-2l4-4V3Zm3 12v6"/>' + (pinned ? '' : '<path d="M3 3l18 18"/>') + '</svg>';
  }
  selector.addEventListener('change', () => { storage.write(appearanceKey, selector.value); applyAppearance(); });
  pin.addEventListener('click', () => { storage.write(pinKey, pin.getAttribute('aria-pressed') !== 'true'); applyPin(); });
