@@ -1792,7 +1792,7 @@ body.light-mode #aba-banco-dados > p {
 }
 </style>
 <link rel="stylesheet" href="quiz-interface.css">
-<script src="quiz-interface.js" defer></script>
+<script src="quiz-interface.js?v=navegacao-arena-v3" defer></script>
 <script src="quiz-biblioteca.js" defer></script>
 <style>
 .qi-report-controls { display:grid; gap:14px; margin-bottom:16px; }
@@ -3665,7 +3665,7 @@ function filtrarLixeira() {
     const favoritos = document.createElement("section");
     favoritos.id = "qi-favoritos";
     favoritos.className = "qi-card";
-    favoritos.innerHTML = '<h2>Meus atalhos</h2><div class="qi-actions" data-favoritos></div><details><summary>Escolher atalhos e favoritos</summary><fieldset><legend>Mostrar em Meus atalhos</legend></fieldset></details><p class="qi-instrucao-atalhos">Arraste pela alça para mudar a ordem. Abra os ajustes pelo botão direito, toque longo ou Shift+F10. Favoritos aparecem primeiro.</p><p role="status"></p>';
+    favoritos.innerHTML = '<details data-grade-atalhos><summary>Meus atalhos</summary><div class="qi-actions" data-favoritos></div></details><details><summary>Escolher atalhos e favoritos</summary><fieldset><legend>Mostrar em Meus atalhos</legend></fieldset></details><p class="qi-instrucao-atalhos">Arraste pela alça para mudar a ordem. Abra os ajustes pelo botão direito, toque longo ou Shift+F10. Favoritos aparecem primeiro.</p><p role="status"></p>';
     nav.after(favoritos);
     const dialogo = document.createElement("dialog");
     dialogo.id = "qi-opcoes-atalho";
@@ -3894,7 +3894,7 @@ function filtrarLixeira() {
       }
       acao("[data-rodape]","Todos os atalhos",() => {
         dialogo.close();
-        favoritos.querySelector("details").open = true;
+        favoritos.querySelector("details:not([data-grade-atalhos])").open = true;
         favoritos.querySelector("summary").focus();
       });
       acao("[data-rodape]","Fechar",() => dialogo.close());
@@ -5304,7 +5304,7 @@ body.qi-modern #qi-home-clima #arenaWeather .arena-weather-condition{justify-con
 </style>
 <script>
 (() => {
-  const quiz = Boolean(document.querySelector(".qi-shell"));
+  const quiz = true;
   const seletor = quiz ? "#qi-barra-professor" : "#arenaSidebar";
   const chave = quiz ? "quiz-largura-lateral-v1" : "arena-largura-lateral-v1";
   const variavel = quiz ? "--qi-largura-menu" : "--arena-sidebar-width";
@@ -5415,6 +5415,30 @@ body.qi-modern #qi-home-clima #arenaWeather .arena-weather-condition{justify-con
   preparar();
 })();
 </script>
+<style id="quiz-navegacao-arena-v3">
+@media screen {
+  .qi-nav-icon { display:inline-block; flex:0 0 19px; vertical-align:middle; }
+  body.qi-modern #qi-barra-professor :is(.qi-button,.qi-options button,.qi-menus summary,.qi-menus summary b) { font-weight:500!important; }
+  #qi-barra-professor .qi-options button { display:flex; align-items:center; gap:9px; text-align:start; }
+  #qi-barra-professor .qi-options button .qi-nav-icon, #qi-inicio .qi-shortcut .qi-nav-icon { color:var(--qi-accent); }
+  #qi-inicio .qi-shortcut .qi-icon { display:inline-grid; place-items:center; width:28px; height:28px; }
+  body.qi-modern .qi-shell .qi-trail { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--qi-panel); border-inline-start:3px solid var(--qi-accent); padding:12px; border-radius:10px; margin-block:12px; }
+  .qi-trail button { display:grid; place-items:center; min-width:38px; min-height:38px; background:#216b43; color:white; }
+  #quiz-caminho-atual { display:none!important; }
+  body[data-qi-tela]:not([data-qi-tela="inicio"]) .qi-shell :is(.qi-quick-links,#qi-favoritos,.qi-heading .qi-pill) { display:none!important; }
+  #qi-favoritos [data-grade-atalhos]:not([open]) > [data-favoritos] { display:none!important; }
+  #qi-favoritos > [data-grade-atalhos] > summary { font-weight:500!important; cursor:pointer; }
+  #qi-favoritos [data-grade-atalhos][open] { margin-bottom:12px; }
+  #qi-favoritos [data-favoritos] { margin-top:10px; }
+  #qi-favoritos .qi-atalho-movel { display:grid; grid-template-columns:minmax(0,1fr) repeat(4,minmax(36px,auto)); }
+  #qi-favoritos .qi-atalho-movel>button { min-width:0; padding-inline:5px; }
+}
+@media screen and (min-width:768px) {
+  body.qi-modern.qi-menu-lateral #qi-barra-professor:not([hidden]) { position:fixed!important; inset:0 auto 0 0!important; height:100dvh; box-sizing:border-box; width:var(--qi-largura-menu,240px)!important; overflow-y:auto; }
+  body.qi-modern.qi-menu-lateral #qi-barra-professor.qi-barra-compacta { width:72px!important; }
+  body.qi-modern.qi-menu-lateral:not(.qi-demo-open) > :is(.qi-header,.qi-footer,.container:has(>.qi-shell)) { margin-inline:var(--qi-largura-menu,240px) 0!important; width:calc(100% - var(--qi-largura-menu,240px))!important; box-sizing:border-box; padding-inline:clamp(14px,2.2vw,34px)!important; }
+}
+</style>
 </body>
 </html>
 <style id="quiz-monitoramento-status-textual-20261012">
